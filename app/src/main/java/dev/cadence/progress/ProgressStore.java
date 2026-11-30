@@ -65,12 +65,26 @@ public class ProgressStore {
                 .optional();
     }
 
-    public void addQuizAttempt(String topicId, long seed, int score, boolean passed, List<String> weakConcepts, Instant now) {
+    /** {@code correct} and {@code answered} are null when the result carries no graded questions. */
+    public void addQuizAttempt(String topicId, long seed, int score, boolean passed, List<String> weakConcepts,
+                               Integer correct, Integer answered, Instant now) {
         jdbc.sql("""
-                        INSERT INTO quiz_attempt (topic_id, seed, score, passed, weak_concepts, created_at)
-                        VALUES (?, ?, ?, ?, ?, ?)""")
-                .params(topicId, seed, score, passed, String.join(",", weakConcepts), now.atOffset(ZoneOffset.UTC))
+                        INSERT INTO quiz_attempt (topic_id, seed, score, passed, weak_concepts, correct, answered, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)""")
+                .params(topicId, seed, score, passed, String.join(",", weakConcepts), correct, answered,
+                        now.atOffset(ZoneOffset.UTC))
                 .update();
+    }
+
+    /** One onboarding check as the grade panel needs it. Counts are null for checks taken before they were stored. */
+    public record QuizAnswers(String topicId, int score, Integer correct, Integer answered) {}
+
+    /** Every onboarding check ever graded, oldest first. Read-only. */
+    public List<QuizAnswers> quizAnswers() {
+        return jdbc.sql("SELECT topic_id, score, correct, answered FROM quiz_attempt ORDER BY id")
+                .query((rs, n) -> new QuizAnswers(rs.getString(1), rs.getInt(2),
+                        rs.getObject(3, Integer.class), rs.getObject(4, Integer.class)))
+                .list();
     }
 
     /** How many tickets were first completed at or after {@code from} and before {@code to}. */

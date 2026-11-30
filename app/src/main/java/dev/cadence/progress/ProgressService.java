@@ -124,7 +124,11 @@ public class ProgressService {
     @Transactional
     public TopicProgress recordQuiz(Topic topic, long seed, QuizSession.Result result) {
         Instant now = clock.instant();
-        store.addQuizAttempt(topic.id(), seed, result.scorePercent(), result.passed(), result.weakConcepts(), now);
+        boolean graded = !result.questions().isEmpty();
+        Integer correct = graded ? (int) result.questions().stream().filter(QuizSession.Graded::correct).count() : null;
+        Integer answered = graded ? result.questions().size() : null;
+        store.addQuizAttempt(topic.id(), seed, result.scorePercent(), result.passed(), result.weakConcepts(),
+                correct, answered, now);
         var row = store.row(topic.id());
         var updated = withMastery(topic, new ProgressStore.Row(row.topicId(), Math.max(row.quizBest(), result.scorePercent()),
                 row.quizAttempts() + 1, row.testsPassed(), row.failedRuns(), row.hintsUsed(), row.failedRunsAtLastHint(),
