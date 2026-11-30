@@ -5,29 +5,47 @@ import { bus } from "./events.js";
 import { glow, xpFloat } from "./celebrate.js";
 
 let last;
+let lastGrade;
 
-/** Reads the career summary, updates the top bar, and celebrates anything new since the last read. */
+/**
+ * Reads the career summary and the all-time quiz grade, updates the top bar, and celebrates anything new since the
+ * last read. Grading a check or a review calls this, so the grade in the top bar is always current.
+ */
 export async function refreshRewards() {
   let summary;
+  const gradeLoad = api.grades().catch(() => null);
   try {
     summary = await api.career();
   } catch {
     return null;
   }
-  renderTopbar(summary);
+  const grades = await gradeLoad;
+  renderTopbar(summary, grades?.overall ?? null);
   if (last) celebrate(last, summary);
   last = summary;
   bus.dispatchEvent(new CustomEvent("career", { detail: summary }));
   return summary;
 }
 
-function renderTopbar(summary) {
+function gradeStat(grade) {
+  if (!grade || grade.answered === 0) return null;
+  const changed = lastGrade && (lastGrade.correct !== grade.correct || lastGrade.answered !== grade.answered);
+  lastGrade = grade;
+  return h("span", { class: `stat stat-grade ${changed && !reducedMotion() ? "is-changed" : ""}`, "aria-hidden": "true",
+      title: `Quiz grade: ${grade.correct} of ${grade.answered} answers correct` },
+    icon("circle-check"), `${grade.percent}%`);
+}
+
+function renderTopbar(summary, grade) {
   const { level, streak } = summary;
+  const gradeLabel = grade && grade.answered > 0
+    ? ` Quiz grade ${grade.percent}%, ${grade.correct} of ${grade.answered} answers correct.` : "";
   const span = level.nextLevelXp - level.levelStartXp;
   const into = level.xp - level.levelStartXp;
   const slot = document.getElementById("career-chip");
   slot.replaceChildren(
-    h("a", { class: "career-chip", href: "/career", "aria-label": `${level.title}, level ${level.level}, ${level.xp} XP, ${streak.current} day streak. Open your career page.` },
+    h("a", { class: "career-chip", href: "/career", "aria-label": `${level.title}, level ${level.level}, ${level.xp} XP, ${streak.current} day streak.${gradeLabel} Open your career page.` },
+      gradeStat(grade),
       h("span", { class: "stat stat-level", "aria-hidden": "true" }, icon("star"), `Lv ${level.level}`,
         h("span", { class: "stat-title" }, level.title),
         h("span", { class: "xp-bar" }, h("span", { class: "xp-bar-fill", style: `width:${Math.round((into / span) * 100)}%` }))),

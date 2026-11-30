@@ -261,6 +261,9 @@ kbd { font-size: 0.8em; border: 1px solid var(--line-strong); border-radius: 4px
 .xp-bar { width: 48px; height: 4px; border-radius: 999px; background: var(--line-strong); overflow: hidden; }
 .xp-bar-fill { display: block; height: 100%; background: var(--accent); transition: width 0.8s var(--ease); }
 .stat-streak.is-active .icon { color: oklch(72% 0.17 50); }
+.stat-grade { font-variant-numeric: tabular-nums; }
+.stat-grade .icon { color: var(--accent); }
+.stat-grade.is-changed { animation: pop 0.5s var(--ease), flash 1.2s var(--ease); }
 .theme-toggle .icon-sun { display: none; }
 :root[data-theme="light"] .theme-toggle .icon-sun { display: block; }
 :root[data-theme="light"] .theme-toggle .icon-moon { display: none; }
