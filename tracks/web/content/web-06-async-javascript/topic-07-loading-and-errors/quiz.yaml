@@ -1,6 +1,6 @@
 topic: web-06-async-javascript/topic-07-loading-and-errors
 drawCount: 6
-passPercent: 85
+passPercent: 83
 questions:
   - id: q01
     type: mcq

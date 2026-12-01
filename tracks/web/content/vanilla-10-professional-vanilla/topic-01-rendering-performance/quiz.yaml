@@ -1,6 +1,6 @@
 topic: vanilla-10-professional-vanilla/topic-01-rendering-performance
 drawCount: 6
-passPercent: 85
+passPercent: 83
 questions:
   - id: q01
     type: mcq

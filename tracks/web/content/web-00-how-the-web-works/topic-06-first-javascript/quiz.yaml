@@ -1,6 +1,6 @@
 topic: web-00-how-the-web-works/topic-06-first-javascript
 drawCount: 6
-passPercent: 85
+passPercent: 83
 questions:
   - id: q01
     type: fill-blank

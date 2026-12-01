@@ -1,6 +1,6 @@
 topic: web-03-javascript-basics/topic-10-objects
 drawCount: 6
-passPercent: 85
+passPercent: 83
 questions:
   - id: q01
     type: predict-output

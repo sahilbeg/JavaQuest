@@ -1,6 +1,6 @@
 topic: vanilla-08-components-without-a-framework/topic-01-render-functions
 drawCount: 6
-passPercent: 85
+passPercent: 83
 questions:
   - id: q01
     type: mcq

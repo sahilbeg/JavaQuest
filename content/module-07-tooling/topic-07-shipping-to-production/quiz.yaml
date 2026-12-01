@@ -1,6 +1,6 @@
 topic: module-07-tooling/topic-07-shipping-to-production
 drawCount: 6
-passPercent: 85
+passPercent: 83
 questions:
   - id: q01
     type: mcq

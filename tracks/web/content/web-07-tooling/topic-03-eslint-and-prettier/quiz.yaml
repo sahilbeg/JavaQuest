@@ -1,6 +1,6 @@
 topic: web-07-tooling/topic-03-eslint-and-prettier
 drawCount: 6
-passPercent: 85
+passPercent: 83
 questions:
   - id: q01
     type: mcq

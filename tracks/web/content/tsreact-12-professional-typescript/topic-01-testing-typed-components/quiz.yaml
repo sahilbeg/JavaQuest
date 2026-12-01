@@ -1,6 +1,6 @@
 topic: tsreact-12-professional-typescript/topic-01-testing-typed-components
 drawCount: 6
-passPercent: 85
+passPercent: 83
 questions:
   - id: q01
     type: mcq
