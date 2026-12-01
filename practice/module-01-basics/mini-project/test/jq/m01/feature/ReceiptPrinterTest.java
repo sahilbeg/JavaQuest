@@ -36,14 +36,14 @@ class ReceiptPrinterTest {
                 Fare     $8.50
                 Thank you for riding!""";
         assertEquals(expected, ReceiptPrinter.receipt("B-1042", "Riverside", "ebike", 25, false),
-                "compare your receipt with the design in the KB page, line by line");
+                "compare your receipt with the design in the KB page, line by line. Each label is padded to 9 characters, like %-9s");
     }
 
     @Test
     @DisplayName("a member receipt shows the member fare")
     void memberReceipt() {
         String receipt = ReceiptPrinter.receipt("B-2001", "Old Mill", "cargo", 50, true);
-        assertEquals("Fare     $5.00", receipt.lines().toList().get(5), "a 50 minute member cargo ride costs 20 x 0.25 = 5.00");
+        assertEquals("Fare     $5.00", receipt.lines().toList().get(5), "line 6 is the fare. A 50 minute member cargo ride costs 20 x 0.25 = 5.00, and the label is padded to 9 characters");
     }
 
     @Test
