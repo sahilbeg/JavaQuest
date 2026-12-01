@@ -1,6 +1,6 @@
 topic: web-00-how-the-web-works/topic-03-devtools
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

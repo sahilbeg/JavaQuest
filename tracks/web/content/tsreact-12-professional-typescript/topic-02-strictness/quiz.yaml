@@ -1,6 +1,6 @@
 topic: tsreact-12-professional-typescript/topic-02-strictness
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

@@ -1,6 +1,6 @@
 topic: module-08-backend/topic-10-transactions
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

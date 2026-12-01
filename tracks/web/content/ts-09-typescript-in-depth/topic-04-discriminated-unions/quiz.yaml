@@ -1,6 +1,6 @@
 topic: ts-09-typescript-in-depth/topic-04-discriminated-unions
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

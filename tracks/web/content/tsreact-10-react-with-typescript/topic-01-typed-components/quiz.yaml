@@ -1,6 +1,6 @@
 topic: tsreact-10-react-with-typescript/topic-01-typed-components
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

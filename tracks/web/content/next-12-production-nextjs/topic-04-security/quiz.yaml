@@ -1,6 +1,6 @@
 topic: next-12-production-nextjs/topic-04-security
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

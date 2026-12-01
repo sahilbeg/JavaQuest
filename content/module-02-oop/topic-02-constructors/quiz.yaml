@@ -1,6 +1,6 @@
 topic: module-02-oop/topic-02-constructors
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

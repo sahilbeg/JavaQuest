@@ -1,6 +1,6 @@
 topic: module-09a-platform/topic-05-helm-kustomize
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

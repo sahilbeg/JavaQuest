@@ -1,6 +1,6 @@
 topic: vanilla-08-components-without-a-framework/topic-03-custom-elements
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

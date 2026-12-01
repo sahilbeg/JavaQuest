@@ -1,6 +1,6 @@
 topic: web-06-async-javascript/topic-08-parallel-requests
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

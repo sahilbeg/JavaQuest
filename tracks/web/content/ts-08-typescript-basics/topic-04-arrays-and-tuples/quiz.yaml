@@ -1,6 +1,6 @@
 topic: ts-08-typescript-basics/topic-04-arrays-and-tuples
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: fill-blank

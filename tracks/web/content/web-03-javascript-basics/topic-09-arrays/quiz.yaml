@@ -1,6 +1,6 @@
 topic: web-03-javascript-basics/topic-09-arrays
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: predict-output

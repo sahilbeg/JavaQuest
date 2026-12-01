@@ -1,6 +1,6 @@
 topic: web-04-javascript-in-depth/topic-11-maps-and-sets
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: predict-output

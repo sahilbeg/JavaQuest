@@ -1,6 +1,6 @@
 topic: web-07-tooling/topic-09-environment-config
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq
