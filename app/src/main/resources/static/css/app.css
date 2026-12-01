@@ -583,6 +583,8 @@ a.topic-row:hover { background: var(--hover); text-decoration: none; color: var(
 .verdict-right { background: var(--green-wash); border-color: color-mix(in oklch, var(--green) 30%, var(--line)); }
 .verdict-wrong { background: var(--red-wash); border-color: color-mix(in oklch, var(--red) 30%, var(--line)); }
 .verdict pre { margin: var(--space-2) 0 0; }
+.review-progress { height: 4px; margin: 0 0 var(--space-4); max-width: 320px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.review-progress span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width 0.4s var(--ease); }
 .quiz-result { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-radius: var(--r-lg); border: 1px solid var(--line); animation: rise 0.3s var(--ease); }
 .quiz-result-pass { background: var(--green-wash); border-color: color-mix(in oklch, var(--green) 35%, var(--line)); }
 .quiz-result-fail { background: var(--amber-wash); border-color: color-mix(in oklch, var(--amber) 35%, var(--line)); }

@@ -126,6 +126,17 @@ public class CareerStore {
                 .update();
     }
 
+    /** Notes that the learner answered this card's review on {@code day}. */
+    public void markReviewed(String topicId, LocalDate day) {
+        jdbc.sql("UPDATE review_card SET reviewed_on = ? WHERE topic_id = ?").params(Date.valueOf(day), topicId).update();
+    }
+
+    /** The topics whose review the learner answered on {@code day}. */
+    public List<String> reviewedOn(LocalDate day) {
+        return jdbc.sql("SELECT topic_id FROM review_card WHERE reviewed_on = ? ORDER BY topic_id")
+                .param(Date.valueOf(day)).query(String.class).list();
+    }
+
     public List<DueCard> dueCards(LocalDate today) {
         return jdbc.sql("""
                         SELECT topic_id, ease, interval_days, repetitions, due_on, last_result

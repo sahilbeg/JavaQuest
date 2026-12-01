@@ -12,14 +12,19 @@ const VERDICTS = {
 
 export async function renderReview(view, catalog, id) {
   const topic = catalog.topics.find((t) => t.id === id);
-  const attempt = await api.review(id);
+  const [attempt, summary] = await Promise.all([api.review(id), api.career().catch(() => null)]);
+  const place = reviewPlace(summary, id);
   const readers = new Map();
   const form = h("form", { class: "quiz", onsubmit: submit },
     attempt.questions.map((q, i) => questionFieldset(q, i, readers)),
     h("button", { type: "submit", class: "button button-primary" }, icon("send"), "Check my answers"));
 
   view.replaceChildren(h("div", { class: "review-page" },
-    h("p", { class: "key" }, `Review · ${topic?.ticket.key ?? ""}`),
+    h("p", { class: "key" }, place ? `Review ${place.number} of ${place.total} today · ${topic?.ticket.key ?? ""}` : `Review · ${topic?.ticket.key ?? ""}`),
+    place && h("div", { class: "review-progress", role: "progressbar", "aria-label": "Today's reviews",
+        "aria-valuemin": 0, "aria-valuemax": place.total, "aria-valuenow": place.number - 1,
+        "aria-valuetext": `${place.number - 1} of ${place.total} done` },
+      h("span", { style: `width: ${((place.number - 1) / place.total) * 100}%` })),
     h("h1", {}, topic?.ticket.title ?? id),
     h("div", { class: "board-greeting" }, byte("idle"),
       h("p", {}, h("strong", {}, `${HELPER.name}: `), "Three quick questions from a ticket you closed. No looking back at the KB page first!")),
@@ -37,6 +42,12 @@ export async function renderReview(view, catalog, id) {
           !graded.correct && h("pre", {}, h("code", {}, `Answer: ${graded.expected}`))));
     }
     const [text, mood] = VERDICTS[grade];
+    const bar = view.querySelector(".review-progress");
+    if (place && bar) {
+      bar.firstChild.style.width = `${(place.number / place.total) * 100}%`;
+      bar.setAttribute("aria-valuenow", place.number);
+      bar.setAttribute("aria-valuetext", `${place.number} of ${place.total} done`);
+    }
     const left = await reviewsLeft(id);
     form.prepend(h("div", { class: `quiz-result ${grade === "AGAIN" ? "quiz-result-fail" : "quiz-result-pass"}`, role: "status" },
       byte(mood, ""), h("span", {}, text, left.length > 0 && ` ${left.length} more ${left.length === 1 ? "review is" : "reviews are"} due today.`),
@@ -57,4 +68,12 @@ async function reviewsLeft(id) {
   } catch {
     return [];
   }
+}
+
+/** Where this review sits in today's list: the ones answered today, then this one. Null when it isn't due today. */
+function reviewPlace(summary, id) {
+  const due = summary?.reviewsDue ?? [];
+  if (!due.some((r) => r.id === id)) return null;
+  const done = summary.reviewsDoneToday ?? 0;
+  return { number: done + 1, total: done + due.length };
 }

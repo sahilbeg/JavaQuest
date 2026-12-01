@@ -30,7 +30,7 @@ public class CareerReport {
     public record ReviewView(String id, String key, String title) {}
 
     public record Summary(LevelView level, StreakView streak, List<KudosView> kudos, List<TopicView> topics,
-                          List<WeakView> weak, List<ReviewView> reviewsDue) {}
+                          List<WeakView> weak, List<ReviewView> reviewsDue, int reviewsDoneToday) {}
 
     private final CareerStore store;
     private final CareerService career;
@@ -98,6 +98,10 @@ public class CareerReport {
                 .filter(t -> t != null)
                 .map(t -> new ReviewView(t.id(), t.meta().ticket().key(), t.meta().ticket().title()))
                 .toList();
-        return new Summary(levelView, streakView, kudos, topics, weak, due);
+        var dueIds = due.stream().map(ReviewView::id).collect(java.util.stream.Collectors.toSet());
+        int doneToday = (int) store.reviewedOn(today).stream()
+                .filter(id -> catalog.topic(id).isPresent() && !dueIds.contains(id))
+                .count();
+        return new Summary(levelView, streakView, kudos, topics, weak, due, doneToday);
     }
 }

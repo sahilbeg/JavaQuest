@@ -101,6 +101,7 @@ public class CareerService {
         ReviewGrade grade = GameRules.reviewGrade((int) correct, result.questions().size());
         Card card = store.card(topic.id()).orElse(Card.fresh(today()));
         store.saveCard(topic.id(), GameRules.schedule(card, grade, today()), grade.name());
+        store.markReviewed(topic.id(), today());
         if (grade == ReviewGrade.GOOD) {
             award("review", GOOD_REVIEW_XP, topic, "review:" + topic.id() + ":" + today());
         }
