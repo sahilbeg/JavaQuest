@@ -37,11 +37,24 @@ export async function renderReview(view, catalog, id) {
           !graded.correct && h("pre", {}, h("code", {}, `Answer: ${graded.expected}`))));
     }
     const [text, mood] = VERDICTS[grade];
+    const left = await reviewsLeft(id);
     form.prepend(h("div", { class: `quiz-result ${grade === "AGAIN" ? "quiz-result-fail" : "quiz-result-pass"}`, role: "status" },
-      byte(mood, ""), h("span", {}, text),
-      h("a", { class: "button", href: "/career" }, "Back to your career page")));
+      byte(mood, ""), h("span", {}, text, left.length > 0 && ` ${left.length} more ${left.length === 1 ? "review is" : "reviews are"} due today.`),
+      left.length > 0
+        ? h("a", { class: "button button-primary", href: `/review/${left[0].id}` }, `Next review: ${left[0].key}`, icon("arrow-right"))
+        : h("a", { class: "button", href: "/career" }, "All reviews done. Back to your career page")));
     form.scrollIntoView({ behavior: "smooth", block: "start" });
     refreshRewards();
   }
   return () => {};
+}
+
+/** The reviews still due today, apart from the one just answered. If the list can't load, there are none to offer. */
+async function reviewsLeft(id) {
+  try {
+    const summary = await api.career();
+    return (summary.reviewsDue ?? []).filter((r) => r.id !== id);
+  } catch {
+    return [];
+  }
 }
