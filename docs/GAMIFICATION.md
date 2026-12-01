@@ -16,7 +16,7 @@ The story is in `docs/STORY.md`. The game layer uses its words.
 
 A topic is **mastered** when both are true:
 
-1. Best quiz score of 85% or more on one attempt.
+1. Best quiz score of 83% or more on one attempt.
 2. The coding tests pass, from the browser or the IDE. Topics with `practice.kind: quiz` skip this condition.
 
 Per-topic mastery percentage shown on the dashboard:
@@ -27,7 +27,7 @@ For quiz-only topics, the quiz is the full 100.
 
 ### When a learner falls short
 
-- Quiz under 85%: the result screen lists missed concepts. Each links to the lesson section in `reteach`. The retry draws a fresh set of variants.
+- Quiz under 83%: the result screen lists missed concepts. Each links to the lesson section in `reteach`. The retry draws a fresh set of variants.
 - Tests failing: hints unlock one at a time. Hint 1 is available at once. Hint 2 unlocks after 2 failed submits. Hint 3 unlocks after 4.
 - The solution unlocks after all 3 hints are used and 1 more failed submit, or at any time after the tests pass. Viewing it before passing sets `solution_viewed`. The topic can still be mastered, but code XP is halved.
 
@@ -69,7 +69,7 @@ XP is a ledger (`xp_event`), never a stored total. A repeated action never award
 A topic is weak when either is true:
 
 - Its last review was "again".
-- Its quiz best is under 85% after 2 or more attempts.
+- Its quiz best is under 83% after 2 or more attempts.
 
 Weak topics list their missed concepts and link straight to the reteach sections.
 

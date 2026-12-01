@@ -80,7 +80,7 @@ Use the same sections as the Java course (`docs/CONTENT_SPEC.md`):
 
 ## quiz.yaml
 
-- 10–12 questions, `drawCount: 6`, `passPercent: 85`. Every concept in `meta.yaml` is covered. Every `reteach` names a real heading in the lesson (`"## Concept"` or `"### Syntax: ..."`).
+- 10–12 questions, `drawCount: 6`, `passPercent: 83`. Every concept in `meta.yaml` is covered. Every `reteach` names a real heading in the lesson (`"## Concept"` or `"### Syntax: ..."`).
 - Exactly one defensible answer per question. If a different answer would also work, use multiple choice.
 - **Fill-blank** needs a `goal`: one sentence, 25 words or fewer, saying what the finished line does. It must not contain any accepted answer (a one-word answer is matched as a whole word, ignoring case) and has no `___`. The prompt is the code line only.
 - **Predict-output** code is plain JavaScript that Node runs. The `answer` is exactly what it prints.

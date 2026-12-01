@@ -14,7 +14,7 @@ Pick a goal and a stack when you start, and you get your own path and your own j
 
 Backend and full-stack courses are on the way. In every course:
 
-- **Lessons** play as short cards with animations. **Onboarding checks** (quizzes) need 85% to pass.
+- **Lessons** play as short cards with animations. **Onboarding checks** (quizzes) need 83% to pass (5 of 6 right).
 - **Fixes** are real code you write in the browser or in your own editor. Java is checked with JUnit; JavaScript, React, TypeScript and Next.js with Vitest.
 - **Incidents** (production bugs, with bronze, silver and gold tiers) and **features** close each module.
 - XP, levels, job titles, streaks, kudos and spaced-repetition reviews keep you going.
@@ -70,7 +70,7 @@ Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 1. Open the next ticket on the course page. Tickets open one at a time, in order.
 2. Read the knowledge-base page (the lesson), card by card.
-3. Pass the onboarding check (the quiz) with 85% or more.
+3. Pass the onboarding check (the quiz) with 83% or more.
 4. For a code ticket, fix the code until every check is green. The team's helper gives up to three hints. The reference solution opens once your checks pass, or after all the hints and one more try.
 5. Closed tickets come back as short reviews, a day later and then less often.
 

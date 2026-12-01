@@ -18,7 +18,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** The lesson player opens the steps after the onboarding check only once the check is passed at 85%. */
+/** The lesson player opens the steps after the onboarding check only once the check is passed at 83%: one mistake in six is allowed. */
 @SpringBootTest
 @AutoConfigureMockMvc
 class QuizGateFlowTest {
@@ -40,21 +40,21 @@ class QuizGateFlowTest {
     }
 
     @Test
-    @DisplayName("5 of 6 (83%) leaves the check unpassed; 6 of 6 passes it")
-    void theCheckNeeds85Percent() throws Exception {
+    @DisplayName("4 of 6 (66%) leaves the check unpassed; 5 of 6 (83%) passes it")
+    void theCheckAllowsOneMistake() throws Exception {
         var topic = catalog.topic(TOPIC).orElseThrow();
-        org.junit.jupiter.api.Assertions.assertEquals(85, topic.passPercent(), "every check passes at 85%");
+        org.junit.jupiter.api.Assertions.assertEquals(83, topic.passPercent(), "every check passes at 83%, so one mistake in six is allowed");
         mvc.perform(get("/api/topics/" + TOPIC + "/progress")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.progress.quizPassed").value(false));
 
-        progress.recordQuiz(topic, 1, result(5));
+        progress.recordQuiz(topic, 1, result(4));
         mvc.perform(get("/api/topics/" + TOPIC + "/progress"))
-                .andExpect(jsonPath("$.progress.quizBest").value(83))
+                .andExpect(jsonPath("$.progress.quizBest").value(66))
                 .andExpect(jsonPath("$.progress.quizPassed").value(false));
 
-        progress.recordQuiz(topic, 2, result(6));
+        progress.recordQuiz(topic, 2, result(5));
         mvc.perform(get("/api/topics/" + TOPIC + "/progress"))
-                .andExpect(jsonPath("$.progress.quizBest").value(100))
+                .andExpect(jsonPath("$.progress.quizBest").value(83))
                 .andExpect(jsonPath("$.progress.quizPassed").value(true));
     }
 
@@ -65,6 +65,6 @@ class QuizGateFlowTest {
             graded.add(new QuizSession.Graded("q" + i, "mcq", i < right, "x", "", "", ""));
         }
         int score = right * 100 / 6;
-        return new QuizSession.Result(score, score >= 85, graded, right == 6 ? List.of() : List.of("concept"));
+        return new QuizSession.Result(score, score >= 83, graded, right == 6 ? List.of() : List.of("concept"));
     }
 }
