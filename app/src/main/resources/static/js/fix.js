@@ -247,7 +247,7 @@ function renderChecks(container, practice) {
     : r.tests.map((t) => h("li", { class: `check ${t.passed ? "check-pass" : "check-fail"}` },
         icon(t.passed ? "circle-check" : "circle-x", t.passed ? "Passed" : "Failed"),
         h("span", { class: "check-name" }, t.name),
-        !t.passed && t.message && h("span", { class: "check-message" }, t.message)));
+        !t.passed && t.message && checkMessage(t.message)));
 
   const extra = {
     TIMED_OUT: "The checks ran for more than 10 seconds and were stopped. Look for a loop that never ends.",
@@ -299,4 +299,40 @@ function narrate(chat, practice) {
   } else {
     chat.say(`${where}The checks didn't finish. See the note under Checks.`, { mood: "encouraging" });
   }
+}
+
+// JUnit writes a failed comparison as "note ==> expected: <a> but was: <b>".
+const JUNIT_COMPARISON = /^([\s\S]*?) ==> expected: <([\s\S]*)> but was: <([\s\S]*)>$/;
+
+/**
+ * A failed check's message. When it compares two values, they show one above the other, line by line,
+ * with every space drawn as a dot and the lines that differ marked, so "Fare     $5.00" never looks like "Fare $5.00".
+ */
+function checkMessage(message) {
+  const match = JUNIT_COMPARISON.exec(message);
+  if (!match) return h("span", { class: "check-message" }, message);
+  const [, note, expected, actual] = match;
+  const want = expected.split("\n");
+  const got = actual.split("\n");
+  const side = (label, lines, other) => h("div", { class: "diff-side" },
+    h("span", { class: "diff-label" }, label),
+    h("pre", { class: "diff-text" }, lines.map((line, i) =>
+      h("span", { class: line === other[i] ? "diff-line" : "diff-line is-different" }, visibleSpaces(line)))));
+  const different = want.filter((line, i) => line !== got[i]).length + Math.max(0, got.length - want.length);
+  return h("div", { class: "check-message check-diff" },
+    note && h("span", {}, note),
+    h("div", { class: "diff" }, side("Expected", want, got), side("Your code", got, want)),
+    h("span", { class: "diff-key" },
+      want.length > 1 || got.length > 1
+        ? `${different} ${different === 1 ? "line differs" : "lines differ"}. Each \u00b7 is one space.`
+        : "Each \u00b7 is one space."));
+}
+
+/** One line with its spaces and tabs drawn, so the learner can count them. */
+function visibleSpaces(line) {
+  if (line === "") return "\u00a0";
+  return line.split(/( |\t)/).filter((part) => part !== "").map((part) =>
+    part === " " ? h("span", { class: "diff-space" }, "\u00b7")
+      : part === "\t" ? h("span", { class: "diff-space" }, "\u2192\u00a0\u00a0\u00a0")
+      : part);
 }
