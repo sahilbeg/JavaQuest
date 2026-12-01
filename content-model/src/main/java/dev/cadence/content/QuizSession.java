@@ -123,6 +123,85 @@ public final class QuizSession {
         };
     }
 
+    /**
+     * A hint for one question of an attempt, about that question only. Level 1 says which idea it tests and where the
+     * KB page explains it. Level 2 narrows the answer down without giving it: half the wrong choices go, or the length
+     * and first letter of a blank, the number of output lines, the first step of an order, a short window for a bug.
+     */
+    public record QuizHint(String questionId, int level, String text, String reteach, boolean last) {}
+
+    public static final int QUIZ_HINT_LEVELS = 2;
+
+    public static java.util.Optional<QuizHint> hint(Quiz quiz, long seed, String questionId, int level) {
+        if (level < 1 || level > QUIZ_HINT_LEVELS) {
+            return java.util.Optional.empty();
+        }
+        return quiz.questions().stream().filter(q -> q.id().equals(questionId)).findFirst().map(question -> {
+            String text = level == 1 ? whereToLook(question, seed) : narrowDown(question, seed);
+            return new QuizHint(question.id(), level, text, question.reteach(), level == QUIZ_HINT_LEVELS);
+        });
+    }
+
+    private static String whereToLook(Question question, long seed) {
+        String idea = question.concept().replace('-', ' ');
+        String heading = question.reteach() == null ? null : question.reteach().replaceFirst("^#+\\s*", "").strip();
+        if (heading != null && answers(question, seed).stream().anyMatch(a -> a.strip().length() >= 2
+                && heading.toLowerCase(java.util.Locale.ROOT).contains(a.strip().toLowerCase(java.util.Locale.ROOT)))) {
+            return "This question tests " + idea + ". The KB page explains it: press \"Read that part\" to jump there.";
+        }
+        return heading == null || heading.isEmpty()
+                ? "This question tests " + idea + ". Read the question slowly and think about what that idea means here."
+                : "This question tests " + idea + ". The part called \"" + heading + "\" on the KB page explains it.";
+    }
+
+    /** The right answer, in the words that could give it away when a hint quotes something. */
+    private static List<String> answers(Question question, long seed) {
+        return switch (question) {
+            case Mcq mcq -> {
+                McqVariant variant = variant(mcq, randomFor(question, seed));
+                yield List.of(variant.choices().get(variant.answer()));
+            }
+            case FillBlank fill -> fill.answers();
+            default -> List.of();
+        };
+    }
+
+    private static String narrowDown(Question question, long seed) {
+        SplittableRandom random = randomFor(question, seed);
+        return switch (question) {
+            case Mcq mcq -> {
+                McqVariant variant = variant(mcq, random);
+                List<Integer> order = permutation(variant.choices().size(), random, false);
+                var wrong = order.stream().filter(i -> i != variant.answer()).map(variant.choices()::get).toList();
+                if (wrong.size() < 2) {
+                    yield "Only one of the two is right. Picture the code or the rule in action, and see which one fits.";
+                }
+                // Leave two choices: the right one and one wrong one.
+                var ruledOut = wrong.subList(0, wrong.size() - 1);
+                yield ruledOut.size() == 1
+                        ? "It isn't \"" + ruledOut.getFirst() + "\"."
+                        : "It isn't " + ruledOut.stream().map(c -> "\"" + c + "\"").reduce((a, b) -> a + " or " + b).orElseThrow() + ".";
+            }
+            case FillBlank fill -> {
+                String answer = fill.answers().getFirst().strip();
+                yield "The missing part is " + answer.length() + (answer.length() == 1 ? " character" : " characters")
+                        + " long and starts with \"" + answer.charAt(0) + "\".";
+            }
+            case PredictOutput predict -> {
+                long lines = normalizeOutput(predict.answer()).lines().count();
+                yield lines == 0 ? "The program prints nothing at all."
+                        : lines == 1 ? "The program prints just one line." : "The program prints " + lines + " lines.";
+            }
+            case Order order -> "The first step is \"" + order.items().getFirst() + "\".";
+            case SpotTheBug bug -> {
+                int lines = (int) bug.code().lines().count();
+                int from = Math.max(1, Math.min(bug.bugLine() - new SplittableRandom(seed + bug.bugLine()).nextInt(3), lines - 2));
+                int to = Math.min(lines, from + 2);
+                yield "The bug is somewhere in lines " + from + " to " + to + ".";
+            }
+        };
+    }
+
     /** Draws a smaller attempt from the same pool, for spaced-repetition reviews. */
     public static List<Presented> draw(Quiz quiz, long seed, int count) {
         return draw(sized(quiz, count), seed);

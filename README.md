@@ -71,7 +71,7 @@ Want to contribute? Read [CONTRIBUTING.md](CONTRIBUTING.md).
 1. Open the next ticket on the course page. Tickets open one at a time, in order.
 2. Read the knowledge-base page (the lesson), card by card.
 3. Pass the onboarding check (the quiz) with 83% or more.
-4. For a code ticket, fix the code until every check is green. The team's helper gives up to three hints. The reference solution opens once your checks pass, or after all the hints and one more try.
+4. For a code ticket, fix the code until every check is green. The team's helper gives hints for the first task you haven't finished: where it is, then what its check expects, then the ticket's general hints. Each quiz question has two hints of its own. The reference solution opens once your checks pass, or after all the general hints and one more try.
 5. Closed tickets come back as short reviews, a day later and then less often.
 
 The **Career** page shows your level, streak, kudos, reviews due and weak spots. **Notes** collects the syntax boxes and quick reference from every ticket you've finished. **Switch course** on the course page takes you back to the picker; each course keeps its own XP and ladder.

@@ -24,7 +24,7 @@ const TOURS = {
     { target: "#lesson-progress", title: "Lesson progress", text: "Each ticket is a short sequence of cards. Jump back to any card you've already seen." },
     { target: "#lesson-card", title: "One idea per card", text: "Read, then press Next, or use the arrow keys." },
     { target: ".anim", title: "Animations", text: "Watch code run step by step, or move through it at your own pace.", optional: true },
-    { target: "#helper-fab", title: "Hints", text: () => `${HELPER.name}, the team's helper, has hints for this ticket. More open as you try.` },
+    { target: "#helper-fab", title: "Hints", text: () => `${HELPER.name}, the team's helper, has hints. In a check, they're about the question on screen. In the code, they're about your next task.` },
     { target: "#player-next", title: "Continue", text: "Move on whenever you're ready." },
   ],
   check: [

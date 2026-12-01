@@ -1,7 +1,7 @@
 import { h, icon } from "./dom.js";
 import { api } from "./api.js";
 import { byte, HELPER } from "./byte.js";
-import { questionFieldset, readAnswers } from "./quiz.js";
+import { questionFieldset, questionHints, readAnswers } from "./quiz.js";
 import { refreshRewards } from "./rewards.js";
 
 const VERDICTS = {
@@ -15,8 +15,17 @@ export async function renderReview(view, catalog, id) {
   const [attempt, summary] = await Promise.all([api.review(id), api.career().catch(() => null)]);
   const place = reviewPlace(summary, id);
   const readers = new Map();
+  const hints = questionHints((qid, level) => api.reviewHint(id, attempt.seed, qid, level), null);
+  const withHint = (q, i) => {
+    const fieldset = questionFieldset(q, i, readers);
+    const button = h("button", { type: "button", class: "button button-quiet question-hint-button" });
+    button.onclick = () => hints.ask(q.id, fieldset).then(() => hints.label(button, q.id));
+    hints.label(button, q.id);
+    fieldset.append(button);
+    return fieldset;
+  };
   const form = h("form", { class: "quiz", onsubmit: submit },
-    attempt.questions.map((q, i) => questionFieldset(q, i, readers)),
+    attempt.questions.map(withHint),
     h("button", { type: "submit", class: "button button-primary" }, icon("send"), "Check my answers"));
 
   view.replaceChildren(h("div", { class: "review-page" },

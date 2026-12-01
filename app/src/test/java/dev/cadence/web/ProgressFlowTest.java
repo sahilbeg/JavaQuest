@@ -46,33 +46,37 @@ class ProgressFlowTest {
     }
 
     @Test
-    void hintsAndSolutionUnlockAsChecksKeepFailing() throws Exception {
+    @org.junit.jupiter.api.DisplayName("Hints follow the first unfinished task, then the general hints, and the solution opens after one more try")
+    void hintsFollowTheTasksAndTheSolutionOpensAfterAllOfThem() throws Exception {
         write("/hints/next").andExpect(status().isOk())
-                .andExpect(jsonPath("$.hint").value(Matchers.startsWith("Text in Java")))
+                .andExpect(jsonPath("$.counted").value(true))
+                .andExpect(jsonPath("$.task").value(1))
+                .andExpect(jsonPath("$.taskCount").value(2))
+                .andExpect(jsonPath("$.hint").value(Matchers.startsWith("Task 1 of 2: Return the text")))
+                .andExpect(jsonPath("$.hint").value(Matchers.containsString("greeting() in jq/m00/helloworld/Hello.java")));
+        write("/hints/next").andExpect(jsonPath("$.counted").value(false))
+                .andExpect(jsonPath("$.hint").value(Matchers.startsWith("Run the checks once")));
+
+        failRuns(1);
+        write("/hints/next").andExpect(jsonPath("$.counted").value(true))
+                .andExpect(jsonPath("$.hint").value(Matchers.containsString("\"greeting() returns exactly Hello, World!\" is red")));
+        write("/hints/next").andExpect(jsonPath("$.hint").value(Matchers.startsWith("Text in Java")))
                 .andExpect(jsonPath("$.progress.hintsUsed").value(1));
-        write("/hints/next").andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.message").value(Matchers.containsString("after 2 runs")));
+        write("/hints/next").andExpect(jsonPath("$.progress.hintsUsed").value(2));
+        write("/hints/next").andExpect(jsonPath("$.progress.hintsUsed").value(3));
         write("/solution").andExpect(status().isForbidden());
-
-        failRuns(2);
-        write("/hints/next").andExpect(status().isOk()).andExpect(jsonPath("$.progress.hintsUsed").value(2));
-        write("/hints/next").andExpect(status().isForbidden());
-
-        failRuns(2);
-        write("/hints/next").andExpect(status().isOk()).andExpect(jsonPath("$.progress.hintsUsed").value(3));
-        write("/solution").andExpect(status().isForbidden());
-        write("/hints/next").andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.message").value(Matchers.containsString("every hint")));
+        write("/hints/next").andExpect(jsonPath("$.counted").value(false))
+                .andExpect(jsonPath("$.hint").value(Matchers.startsWith("That's every hint I have for this task")));
 
         failRuns(1);
         write("/solution").andExpect(status().isOk())
                 .andExpect(jsonPath("$.files[0].content").value(Matchers.containsString("return \"Hello, World!\"")))
                 .andExpect(jsonPath("$.progress.solutionViewed").value(true));
 
-        mvc.perform(get(TOPIC + "/hints")).andExpect(jsonPath("$.opened.length()").value(3));
+        mvc.perform(get(TOPIC + "/hints")).andExpect(jsonPath("$.opened.length()").value(5));
         mvc.perform(get(TOPIC + "/progress"))
                 .andExpect(jsonPath("$.latest.result.outcome").value("FAILED"))
-                .andExpect(jsonPath("$.progress.failedRuns").value(5))
+                .andExpect(jsonPath("$.progress.failedRuns").value(2))
                 .andExpect(jsonPath("$.progress.mastered").value(false));
     }
 

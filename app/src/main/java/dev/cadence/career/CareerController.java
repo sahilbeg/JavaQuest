@@ -65,6 +65,17 @@ public class CareerController {
         return new ReviewAttempt(seed, QuizSession.draw(found.quiz(), seed, CareerService.REVIEW_QUESTIONS));
     }
 
+    /** A hint for one review question, the same way the onboarding check gives them. */
+    @GetMapping("/reviews/{module}/{topic}/hint")
+    public QuizSession.QuizHint reviewHint(@PathVariable String module, @PathVariable String topic,
+                                           @org.springframework.web.bind.annotation.RequestParam long seed,
+                                           @org.springframework.web.bind.annotation.RequestParam String question,
+                                           @org.springframework.web.bind.annotation.RequestParam int level) {
+        Topic found = dev.cadence.web.TopicController.withQuiz(find(module, topic));
+        return QuizSession.hint(found.quiz(), seed, question, level)
+                .orElseThrow(() -> new IllegalArgumentException("There's no hint " + level + " for that question."));
+    }
+
     @PostMapping("/reviews/{module}/{topic}")
     public ReviewResult gradeReview(@PathVariable String module, @PathVariable String topic, @RequestBody ReviewAnswers answers) {
         Topic found = dev.cadence.web.TopicController.withQuiz(find(module, topic));

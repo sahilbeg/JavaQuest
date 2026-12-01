@@ -3,15 +3,7 @@ package dev.cadence.progress;
 /** The progress rules from docs/GAMIFICATION.md, kept free of storage so each one is tested directly. */
 public final class ProgressRules {
 
-    public static final int HINT_2_AFTER_FAILED_RUNS = 2;
-    public static final int HINT_3_AFTER_FAILED_RUNS = 4;
-
     private ProgressRules() {}
-
-    public static int hintsAvailable(int failedRuns, int hintCount) {
-        int unlocked = failedRuns >= HINT_3_AFTER_FAILED_RUNS ? 3 : failedRuns >= HINT_2_AFTER_FAILED_RUNS ? 2 : 1;
-        return Math.min(unlocked, hintCount);
-    }
 
     public static boolean solutionAvailable(boolean testsPassed, int hintsUsed, int hintCount,
                                             int failedRuns, int failedRunsAtLastHint) {

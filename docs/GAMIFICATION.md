@@ -28,8 +28,9 @@ For quiz-only topics, the quiz is the full 100.
 ### When a learner falls short
 
 - Quiz under 83%: the result screen lists missed concepts. Each links to the lesson section in `reteach`. The retry draws a fresh set of variants.
-- Tests failing: hints unlock one at a time. Hint 1 is available at once. Hint 2 unlocks after 2 failed submits. Hint 3 unlocks after 4.
-- The solution unlocks after all 3 hints are used and 1 more failed submit, or at any time after the tests pass. Viewing it before passing sets `solution_viewed`. The topic can still be mastered, but code XP is halved.
+- Stuck on a question: it has two hints of its own: where the KB explains it, then one that narrows the answer down. They don't change the score.
+- Tests failing: hints follow the first unfinished task. For each task, the learner gets where and what (the TODO line), then what its red check expects. After that come the ticket's 3 general hints, one per press. A ticket with N tasks offers up to 2 × N + 3 hints, with no waiting between them. See "Hints" in CONTENT_SPEC.md.
+- The solution unlocks after all 3 general hints are used and 1 more failed submit, or at any time after the tests pass. Viewing it before passing sets `solution_viewed`. The topic can still be mastered, but code XP is halved.
 
 ## XP
 
@@ -39,7 +40,7 @@ For quiz-only topics, the quiz is the full 100.
 | Quiz pass, first time | `xp.quiz` from meta (default 50) |
 | Quiz 100%, first time | +20 bonus |
 | Coding tests pass, first time | `xp.code` (default 100) |
-| Pass with no hints | +25 |
+| Pass with no hints (task or general) | +25 |
 | Incident bronze / silver / gold | 300 / +100 / +100 |
 | Feature (mini-project) complete | 400, halved if the solution was opened first |
 | Review card answered correctly | 15 |

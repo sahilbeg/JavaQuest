@@ -103,7 +103,7 @@ public class ProgressService {
                 row.failedRunsAtLastHint(), row.solutionViewed(), row.masteredAt()), now);
         store.save(updated, now);
         if (passed && !row.testsPassed()) {
-            career.onChecksPassedFirstTime(topic, row.hintsUsed(), row.solutionViewed());
+            career.onChecksPassedFirstTime(topic, row.hintsUsed() + store.taskHintCount(topic.id()), row.solutionViewed());
         }
         if (topic.meta().isBoss()) {
             career.onBossTiers(topic, tiers);
@@ -139,27 +139,22 @@ public class ProgressService {
         return view(topic, updated);
     }
 
-    /** Hints the learner has already opened. */
-    public List<String> openedHints(Topic topic) {
+    /** The ticket's general hints (meta.yaml) the learner has opened, oldest first. */
+    public List<String> openedGeneralHints(Topic topic) {
         return topic.meta().hints().subList(0, Math.min(store.row(topic.id()).hintsUsed(), topic.meta().hints().size()));
     }
 
+    /** Opens the next general hint from meta.yaml, or returns empty when every one is open. */
     @Transactional
-    public String openNextHint(Topic topic) {
+    public Optional<String> openNextGeneralHint(Topic topic) {
         var row = store.row(topic.id());
-        int hintCount = topic.meta().hints().size();
-        if (row.hintsUsed() >= hintCount) {
-            throw new LockedException("You've opened every hint for this ticket.");
-        }
-        if (row.hintsUsed() >= ProgressRules.hintsAvailable(row.failedRuns(), hintCount)) {
-            int needed = row.hintsUsed() + 1 == 2 ? ProgressRules.HINT_2_AFTER_FAILED_RUNS : ProgressRules.HINT_3_AFTER_FAILED_RUNS;
-            throw new LockedException("Hint " + (row.hintsUsed() + 1) + " opens after " + needed
-                    + " runs where the checks fail. You have " + row.failedRuns() + " so far. Have another go first!");
+        if (row.hintsUsed() >= topic.meta().hints().size()) {
+            return Optional.empty();
         }
         Instant now = clock.instant();
         store.save(new ProgressStore.Row(row.topicId(), row.quizBest(), row.quizAttempts(), row.testsPassed(),
                 row.failedRuns(), row.hintsUsed() + 1, row.failedRuns(), row.solutionViewed(), row.masteredAt()), now);
-        return topic.meta().hints().get(row.hintsUsed());
+        return Optional.of(topic.meta().hints().get(row.hintsUsed()));
     }
 
     @Transactional
@@ -167,7 +162,7 @@ public class ProgressService {
         var row = store.row(topic.id());
         if (!ProgressRules.solutionAvailable(row.testsPassed(), row.hintsUsed(), topic.meta().hints().size(),
                 row.failedRuns(), row.failedRunsAtLastHint())) {
-            throw new LockedException("The solution opens once your checks pass, or after all 3 hints and one more try.");
+            throw new LockedException("The solution opens once your checks pass, or after every general hint and one more try.");
         }
         if (!row.testsPassed() && !row.solutionViewed()) {
             store.save(new ProgressStore.Row(row.topicId(), row.quizBest(), row.quizAttempts(), row.testsPassed(),
@@ -200,7 +195,7 @@ public class ProgressService {
         int hintCount = topic.meta().hints().size();
         int passPercent = topic.passPercent();
         return new TopicProgress(row.quizBest(), row.quizAttempts(), row.testsPassed(), row.failedRuns(), row.hintsUsed(),
-                ProgressRules.hintsAvailable(row.failedRuns(), hintCount), hintCount,
+                Math.max(0, hintCount - row.hintsUsed()), hintCount,
                 ProgressRules.solutionAvailable(row.testsPassed(), row.hintsUsed(), hintCount, row.failedRuns(), row.failedRunsAtLastHint()),
                 row.solutionViewed(), row.masteredAt() != null,
                 ProgressRules.masteryPercent(row.quizBest(), passPercent, row.testsPassed(), isCode(topic), topic.hasQuiz()),

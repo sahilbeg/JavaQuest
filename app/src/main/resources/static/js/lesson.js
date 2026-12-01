@@ -405,6 +405,7 @@ export async function renderLesson(view, catalog, id, params) {
     savePosition();
     history.replaceState(null, "", `/t/${id}${index ? `?step=${index}` : ""}`);
     const step = steps[index];
+    chat.setHintSource(null);
     const content = card(step);
     const wide = step.key === "code";
     const split = WIDE.matches && (step.key === "intro" || ((step.key === "learn" || step.key === "mistakes") && splitCard(content)));

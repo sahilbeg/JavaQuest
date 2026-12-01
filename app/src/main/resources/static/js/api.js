@@ -31,6 +31,10 @@ export const api = {
   solution: (id) => fetch(`${topicPath(id)}/solution`, { method: "POST", headers: WRITE_HEADERS }).then(parse),
   reset: (id) => fetch(`${topicPath(id)}/reset`, { method: "POST", headers: WRITE_HEADERS }).then(parse),
   quiz: (id) => fetch(`${topicPath(id)}/quiz`).then(parse),
+  quizHint: (id, seed, question, level) =>
+    fetch(`${topicPath(id)}/quiz/hint?seed=${seed}&question=${encodeURIComponent(question)}&level=${level}`).then(parse),
+  reviewHint: (id, seed, question, level) =>
+    fetch(`/api/reviews/${id}/hint?seed=${seed}&question=${encodeURIComponent(question)}&level=${level}`).then(parse),
   gradeQuiz: (id, seed, answers) =>
     fetch(`${topicPath(id)}/quiz`, { method: "POST", headers: WRITE_HEADERS, body: JSON.stringify({ seed, answers }) }).then(parse),
   readSource: (id, path) => fetch(`${topicPath(id)}/source?path=${encodeURIComponent(path)}`).then(parse),

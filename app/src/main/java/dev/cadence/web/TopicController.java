@@ -63,7 +63,7 @@ public class TopicController {
 
     public record Hints(List<String> opened, TopicProgress progress) {}
 
-    public record OpenedHint(String hint, TopicProgress progress) {}
+    public record OpenedHint(String hint, boolean counted, int task, int taskCount, TopicProgress progress) {}
 
     public record Solution(List<ProgressService.SourceFile> files, TopicProgress progress) {}
 
@@ -93,9 +93,12 @@ public class TopicController {
     private final Gate gate;
     private final QuickReference quickReference;
     private final dev.cadence.course.Courses courses;
+    private final dev.cadence.hints.HintService hints;
 
     public TopicController(ContentCatalog catalog, PracticeService practice, LessonRenderer lessons, EventHub events,
-                           ProgressService progress, Gate gate, QuickReference quickReference, dev.cadence.course.Courses courses) {
+                           ProgressService progress, Gate gate, QuickReference quickReference, dev.cadence.course.Courses courses,
+                           dev.cadence.hints.HintService hints) {
+        this.hints = hints;
         this.courses = courses;
         this.catalog = catalog;
         this.practice = practice;
@@ -178,14 +181,24 @@ public class TopicController {
     @GetMapping("/topics/{module}/{topic}/hints")
     public Hints hints(@PathVariable String module, @PathVariable String topic) {
         Topic found = open(module, topic);
-        return new Hints(progress.openedHints(found), progress.progress(found));
+        return new Hints(hints.opened(found), progress.progress(found));
     }
 
+    /** The next coding hint, for the first task the learner hasn't finished. See HintService. */
     @PostMapping("/topics/{module}/{topic}/hints/next")
     public OpenedHint nextHint(@PathVariable String module, @PathVariable String topic) {
         Topic found = open(module, topic);
-        String hint = progress.openNextHint(found);
-        return new OpenedHint(hint, progress.progress(found));
+        var hint = hints.next(found);
+        return new OpenedHint(hint.text(), hint.counted(), hint.task(), hint.taskCount(), progress.progress(found));
+    }
+
+    /** A hint for one question of an onboarding check: level 1 says where to look, level 2 narrows the answer down. */
+    @GetMapping("/topics/{module}/{topic}/quiz/hint")
+    public QuizSession.QuizHint quizHint(@PathVariable String module, @PathVariable String topic,
+                                         @RequestParam long seed, @RequestParam String question, @RequestParam int level) {
+        Topic found = withQuiz(open(module, topic));
+        return QuizSession.hint(found.quiz(), seed, question, level)
+                .orElseThrow(() -> new IllegalArgumentException("There's no hint " + level + " for that question."));
     }
 
     @GetMapping("/topics/{module}/{topic}/progress")

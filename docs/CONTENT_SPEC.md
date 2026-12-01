@@ -43,7 +43,7 @@ ticket:                        # the real-world problem, see docs/STORY.md
   body: >
     Riders say the kiosk shows 0 minutes on every receipt. It needs to remember the ride length
     so it can work out the fare. Can you take this one?
-hints:                         # exactly 3, from gentle to explicit, shown as messages from Gojo, the helper
+hints:                         # exactly 3 general hints, gentle to explicit; Gojo gives them after the task hints (see "Hints")
   - "A variable needs a type, a name, and a value."
   - "For whole numbers, use int. For text, use String."
   - "Try: int age = 15;"
@@ -261,6 +261,8 @@ questions:
     explain: "Java variables use camelCase and cannot start with a digit."
 ```
 
+Every question gets two hints on the page, made from the fields above (see "Hints"), so a `reteach` heading should name the idea, not the answer.
+
 The content checker (`exec:java@check-content`) runs every `predict-output` snippet and checks the stated answer against real output. A fill-blank prompt should be the code line only, because the page shows it in the code font. Every fill-blank also needs a `goal`: one plain sentence, 25 words or fewer, saying what the finished line does. The page shows it as the question, so it must make exactly one accepted answer the thing to type. It must not contain the answer: a one-word answer is matched as a whole word, ignoring case. The quiz loader refuses a fill-blank that breaks these rules.
 
 ## Practice files
@@ -277,6 +279,7 @@ practice/module-01-basics/topic-01-variables/
 Skeleton rules:
 
 - It compiles. Each unfinished part is marked `// TODO 1: ...`, numbered, with a one-line instruction.
+- Each TODO sits inside the method or function it asks for, or on the lines right above it. A TODO about a field or constant sits right above that declaration. Otherwise it names the method in its text, like `override pricePerMinute()`. The tests call that method or use that name, so the helper can tell which tasks are done (see "Hints").
 - Unfinished methods return a placeholder value such as `0`, `null` or `""`, so the tests fail with a clear message rather than a compile error.
 
 Test rules:
@@ -291,6 +294,47 @@ Verification, recorded in `build_state.json` per topic by `./mvnw -q -pl tools d
 
 - `solutionPasses`: the tests pass when compiled against `solution/`.
 - `skeletonFails`: the tests fail, without a compile error, against `skeleton/`. The learner's `src/` is never used for verification.
+
+## Hints
+
+Gojo, the helper, gives hints in every course in the same way. Nothing here is per course: the rules read the files above.
+
+### On a question (onboarding check and reviews)
+
+Each question has its own **Hint** button, and the chat's hint button asks about the question on screen. A hint is about that question only. There are two per question:
+
+1. **Where to look:** the idea it tests (its `concept`) and the KB part that explains it (its `reteach` heading), with a link that jumps there. If the heading would name the answer, the hint only offers the link.
+2. **Narrow it down**, without giving the answer:
+   - mcq: rules out wrong choices until two are left (with only two choices, it rules none out);
+   - fill-blank: the length and first letter of the answer;
+   - predict-output: how many lines the program prints;
+   - order: the first step;
+   - spot-the-bug: a three-line window that holds the bug.
+
+Question hints don't change the score and aren't stored.
+
+### On the code
+
+The hints follow the learner's progress. The tasks are the skeleton's numbered `TODO n:` lines, in order. Each press of the hint button:
+
+1. reads the latest run of the checks;
+2. finds the first task that isn't done;
+3. gives that task's next hint:
+   1. **Where and what:** "Task 2 of 4 (you've finished 1): <the TODO line>. It's TODO 2, in fare() in ReceiptPrinter.java."
+   2. **What the check expects:** the red check for that task, with its message. If no checks have run yet, Gojo asks for one run first, and that answer isn't counted.
+   3. **General hints:** then the ticket's `hints` from meta.yaml, one per press, while any are left.
+
+A task is done when every check that calls its method (or uses its name) passes.
+
+- A task that no check refers to is done once a later task is done, or once everything passes. Examples are a field, a helper, or an HTTP route.
+- With code that doesn't compile, Gojo points at the first compile error instead.
+- A ticket with no TODO lines gets the general hints straight away. Incidents work this way, so their hints don't give the fix away.
+
+So a ticket with N tasks offers up to 2 × N task hints plus its 3 general hints: 9 for a three-task ticket. There's no wait between hints; the steps themselves pace the help.
+
+The reference solution opens once the checks pass, or after every general hint and one more failing run. Any hint, task or general, cancels the "passed with no hints" bonus.
+
+Every coding hint is kept in the `hint_log` table and replayed in the chat when the ticket opens again. `CodeTasksTest` checks that at least 70% of all TODOs link to a check.
 
 ## Boss and mini-project folders
 

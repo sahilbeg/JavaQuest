@@ -22,7 +22,16 @@ export async function renderQuiz(container, topicId, chat, showSection, onProgre
   const prev = h("button", { type: "button", class: "button", onclick: () => show(at - 1) }, icon("arrow-left"), "Previous");
   const next = h("button", { type: "button", class: "button button-primary", onclick: () => show(at + 1) }, "Next question", icon("arrow-right"));
   const submitButton = h("button", { type: "submit", class: "button button-primary" }, icon("send"), "Check my answers");
-  const pager = h("div", { class: "quiz-pager" }, prev, counter, dots, h("span", { class: "spacer" }), next, submitButton);
+  const hints = questionHints((qid, level) => api.quizHint(topicId, attempt.seed, qid, level), showSection);
+  const askHint = () => hints.ask(attempt.questions[at].id, fieldsets[at]).then(updateHint);
+  const hintButton = h("button", { type: "button", class: "button button-quiet", onclick: askHint });
+  // The chat's hint button asks about the question on screen too, never about anything else.
+  function updateHint() {
+    const qid = attempt.questions[at].id;
+    hints.label(hintButton, qid);
+    chat?.setHintSource?.({ label: `Hint for question ${at + 1}`, disabled: hints.used(qid) >= HINT_LEVELS, ask: askHint });
+  }
+  const pager = h("div", { class: "quiz-pager" }, prev, counter, dots, h("span", { class: "spacer" }), hintButton, next, submitButton);
   const form = h("form", { class: "quiz", onsubmit: submit },
     h("p", { class: "quiz-intro" },
       `${total} questions, one at a time. You need ${attempt.passPercent}% to pass. Each try shows a fresh mix, so retrying is fine.`),
@@ -37,6 +46,7 @@ export async function renderQuiz(container, topicId, chat, showSection, onProgre
     next.hidden = at === total - 1;
     submitButton.hidden = at !== total - 1;
     counter.textContent = `Question ${at + 1} of ${total}`;
+    updateHint();
     [...dots.children].forEach((d, j) => { d.className = j === at ? "is-current" : readers.get(attempt.questions[j].id)() !== undefined ? "is-answered" : ""; });
     fieldsets[at].classList.remove("slide-in");
     void fieldsets[at].offsetWidth;
@@ -66,6 +76,7 @@ export async function renderQuiz(container, topicId, chat, showSection, onProgre
   }
 
   function showResult(result, progress) {
+    chat?.setHintSource?.(null);
     fieldsets.forEach((f) => { f.hidden = false; });
     pager.hidden = true;
     form.querySelectorAll("input, textarea, button").forEach((el) => { el.disabled = true; });
@@ -95,6 +106,40 @@ export async function renderQuiz(container, topicId, chat, showSection, onProgre
         `Have another look at: ${result.weakConcepts.join(", ")}. Then try a new set.`], { mood: "encouraging" });
     }
   }
+}
+
+/** Each question has two hints: where the KB page explains it, then one that narrows the answer down. */
+export const HINT_LEVELS = 2;
+
+/**
+ * Hints for the questions of one attempt, about each question only. {@code fetchHint(questionId, level)} asks the
+ * server; each hint shows inside that question's box, with a link to the KB part it names.
+ */
+export function questionHints(fetchHint, showSection) {
+  const levels = new Map();
+  const used = (qid) => levels.get(qid) ?? 0;
+  return {
+    used,
+    label(button, qid) {
+      const n = used(qid);
+      button.replaceChildren(icon("lightbulb"), n >= HINT_LEVELS ? "No more hints" : `Hint ${n + 1} of ${HINT_LEVELS}`);
+      button.disabled = n >= HINT_LEVELS;
+      button.setAttribute("aria-label", n >= HINT_LEVELS ? "No more hints for this question" : `Hint ${n + 1} of ${HINT_LEVELS} for this question`);
+    },
+    async ask(qid, fieldset) {
+      const level = used(qid) + 1;
+      if (level > HINT_LEVELS) return;
+      const hint = await fetchHint(qid, level);
+      levels.set(qid, level);
+      let box = fieldset.querySelector(".question-hints");
+      if (!box) {
+        box = h("div", { class: "question-hints", role: "status" });
+        fieldset.append(box);
+      }
+      box.append(h("p", { class: "question-hint" }, icon("lightbulb"), h("span", {}, hint.text),
+        level === 1 && hint.reteach && showSection && h("a", { href: "#", onclick: (e) => { e.preventDefault(); showSection(hint.reteach); } }, "Read that part")));
+    },
+  };
 }
 
 export function questionFieldset(q, i, readers) {

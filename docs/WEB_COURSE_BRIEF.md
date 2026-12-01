@@ -38,7 +38,7 @@ ticket:
   title: "The calculator says ₹1.5 instead of ₹150"
   body: >
     Two to four sentences in the teammate's voice, naming a real customer, item or day.
-hints:                         # exactly 3, gentle to explicit
+hints:                         # exactly 3 general hints, gentle to explicit; given after the task hints (CONTENT_SPEC.md, "Hints")
   - "..."
   - "..."
   - "..."
@@ -121,6 +121,7 @@ Use the same sections as the Java course (`docs/CONTENT_SPEC.md`):
 **Skeleton**
 - It parses, and importing it never throws.
 - Each unfinished part has a numbered `// TODO 1: ...` comment (`<!-- TODO 1: ... -->` in HTML, `/* TODO 1: ... */` in CSS) with a one-line instruction.
+- Put each TODO inside the function or component it asks for, or right above it, and have the tests call it by name (or render it as `<Name />`). The helper uses that link to give hints for the first unfinished task. The rules are the same as in Java: CONTENT_SPEC.md, "Hints".
 - Unfinished functions return a placeholder (`0`, `""`, `[]`, `null`), so the tests fail with assertion messages, not crashes.
 - It includes every import the solution uses, because the in-app editor can't add imports.
 

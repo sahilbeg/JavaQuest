@@ -49,6 +49,27 @@ public class ProgressStore {
                 .update();
     }
 
+    /** One hint from the helper's log: which task it was for (0 for the whole ticket), its level and its text. */
+    public record LoggedHint(int task, int level, String text) {}
+
+    public void logHint(String topicId, int task, int level, String text, Instant now) {
+        jdbc.sql("INSERT INTO hint_log (topic_id, task, level, text, created_at) VALUES (?, ?, ?, ?, ?)")
+                .params(topicId, task, level, text, now.atOffset(ZoneOffset.UTC))
+                .update();
+    }
+
+    public List<LoggedHint> hintLog(String topicId) {
+        return jdbc.sql("SELECT task, level, text FROM hint_log WHERE topic_id = ? ORDER BY id")
+                .param(topicId)
+                .query((rs, n) -> new LoggedHint(rs.getInt(1), rs.getInt(2), rs.getString(3)))
+                .list();
+    }
+
+    /** Task hints (the "where" and "what the check expects" levels), which hints_used does not count. */
+    public int taskHintCount(String topicId) {
+        return jdbc.sql("SELECT COUNT(*) FROM hint_log WHERE topic_id = ? AND level < 3").param(topicId).query(Integer.class).single();
+    }
+
     public void addTestRun(String topicId, String source, String outcome, int passed, int total, long durationMs,
                            String resultJson, Instant now) {
         jdbc.sql("""

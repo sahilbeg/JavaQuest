@@ -9,13 +9,14 @@ import { api } from "./api.js";
  */
 export function createHelper(topic) {
   const log = h("div", { class: "chat-log", role: "log", "aria-live": "polite", "aria-label": `Messages from ${HELPER.name}` });
-  let used = 0;
 
-  const hintButton = h("button", { type: "button", class: "button", onclick: askHint });
+  // The hint button asks whatever the open card needs: the current question on the check, the next task on the code.
+  const codeHints = { label: "Get a hint", ask: askCodeHint };
+  let source = codeHints;
+  const hintButton = h("button", { type: "button", class: "button", onclick: () => ask() });
   const updateHintButton = () => {
-    hintButton.replaceChildren(icon("lightbulb"),
-      used < topic.hintCount ? `Get hint ${used + 1} of ${topic.hintCount}` : "No hints left");
-    hintButton.disabled = used >= topic.hintCount;
+    hintButton.replaceChildren(icon("lightbulb"), source.label);
+    hintButton.disabled = Boolean(source.disabled);
   };
 
   const fab = h("button", { type: "button", class: "helper-fab", id: "helper-fab", "aria-label": `Chat with ${HELPER.name}`,
@@ -60,24 +61,31 @@ export function createHelper(topic) {
     if (!quiet && !drawer.classList.contains("is-open")) fab.setAttribute("data-unread", "");
   }
 
-  async function askHint() {
+  async function ask() {
     hintButton.disabled = true;
     try {
-      const { hint, progress } = await api.nextHint(topic.summary.id);
-      used = progress.hintsUsed;
-      say(hint, { kind: "hint", mood: "thinking" });
+      await source.ask();
     } catch (error) {
       say(error.message, { mood: "encouraging" });
     }
     updateHintButton();
   }
 
+  async function askCodeHint() {
+    const { hint, counted } = await api.nextHint(topic.summary.id);
+    say(hint, counted ? { kind: "hint", mood: "thinking" } : { mood: "encouraging" });
+  }
+
+  /** Points the hint button at another source, such as the question on screen. With no argument, back to coding hints. */
+  function setHintSource(next) {
+    source = next ?? codeHints;
+    updateHintButton();
+  }
+
   updateHintButton();
   api.hints(topic.summary.id).then(({ opened }) => {
-    used = opened.length;
     opened.forEach((hint) => say(hint, { kind: "hint", mood: "thinking", fresh: false, quiet: true }));
-    updateHintButton();
   }).catch(() => {});
 
-  return { fab, drawer, say, open, close };
+  return { fab, drawer, say, open, close, setHintSource };
 }
