@@ -28,7 +28,7 @@ const TOURS = {
     { target: "#player-next", title: "Continue", text: "Move on whenever you're ready." },
   ],
   check: [
-    { target: ".quiz", title: "The onboarding check", text: "A short mixed set of questions. 80% passes, and every retry gives you a fresh mix." },
+    { target: ".quiz", title: "The onboarding check", text: "A short mixed set of questions. 85% passes, and every retry gives you a fresh mix. The next step opens once you pass." },
     { target: ".question", title: "Read each question", text: "If you miss one, I'll link you straight back to the card that explains it." },
   ],
   code: [

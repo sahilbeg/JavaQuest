@@ -197,6 +197,10 @@ export async function renderLesson(view, catalog, id, params) {
   const chat = helper;
   const store = stepStore(id);
   let mastered = summary.progress.mastered;
+  // Until the onboarding check is passed, nothing after it opens: the check card offers only a retry.
+  let quizPassed = summary.progress.quizPassed;
+  const checkIndex = steps.findIndex((s) => s.key === "check");
+  const blocked = (i) => checkIndex >= 0 && !quizPassed && i > checkIndex;
   let index = -1;
   let maxSeen = mastered ? doneIndex : 0;
   let dispose = () => {};
@@ -240,7 +244,11 @@ export async function renderLesson(view, catalog, id, params) {
       nextButton.classList.add("pop");
       return;
     }
-    if (fresh.progress.testsPassed && !fresh.progress.mastered && topic.hasQuiz && fresh.progress.quizBest < 80) {
+    if (fresh.progress.quizPassed && !quizPassed) {
+      quizPassed = true;
+      nextButton.classList.add("pop");
+    }
+    if (fresh.progress.testsPassed && !fresh.progress.mastered && !fresh.progress.quizPassed) {
       chat.say("Your code passes! Take the onboarding check to close the ticket.", { mood: "cheering" });
     }
     updateChrome(state);
@@ -355,7 +363,7 @@ export async function renderLesson(view, catalog, id, params) {
   function updateChrome() {
     progressButtons.forEach((b, i) => {
       b.dataset.state = i === index ? "current" : i <= maxSeen ? "seen" : "";
-      b.disabled = i > maxSeen || (i === doneIndex && !mastered);
+      b.disabled = i > maxSeen || (i === doneIndex && !mastered) || blocked(i);
       if (i === index) b.setAttribute("aria-current", "step");
       else b.removeAttribute("aria-current");
     });
@@ -367,7 +375,7 @@ export async function renderLesson(view, catalog, id, params) {
       : steps[index + 1]?.key === "done" ? "Finish the ticket"
       : "Next";
     nextButton.replaceChildren(label, icon("arrow-right"));
-    nextButton.hidden = index === doneIndex || (atWorkEnd && !mastered);
+    nextButton.hidden = index === doneIndex || (atWorkEnd && !mastered) || blocked(index + 1);
   }
 
   // The screen is saved with the progress, so a rebuild, a hard reload or another browser opens it again.
@@ -384,6 +392,10 @@ export async function renderLesson(view, catalog, id, params) {
   async function go(next) {
     if (next < 0 || next >= steps.length) return;
     if (next === doneIndex && !mastered) return;
+    if (blocked(next)) {
+      if (index === checkIndex) return;
+      next = checkIndex;
+    }
     const back = next < index;
     stopAll();
     dispose();
@@ -422,7 +434,7 @@ export async function renderLesson(view, catalog, id, params) {
   const onKey = (e) => {
     if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.target.closest("input, textarea, select, .monaco-editor, .anim, .helper, .tour, [contenteditable]")) return;
-    if (e.key === "ArrowRight" && !nextButton.hidden && index < lastWork + (mastered ? 1 : 0)) go(index + 1);
+    if (e.key === "ArrowRight" && !nextButton.hidden && !blocked(index + 1) && index < lastWork + (mastered ? 1 : 0)) go(index + 1);
     if (e.key === "ArrowLeft" && index > 0) go(index - 1);
   };
   document.addEventListener("keydown", onKey);
@@ -443,7 +455,7 @@ export async function renderLesson(view, catalog, id, params) {
     : Number.isInteger(fromUrl) && fromUrl > 0 ? fromUrl
     : Number.isInteger(saved) && saved > 0 && saved < doneIndex ? saved : 0;
   maxSeen = Math.max(maxSeen, Math.min(first, lastWork));
-  await go(Math.min(first, mastered ? doneIndex : lastWork));
+  await go(blocked(first) ? checkIndex : Math.min(first, mastered ? doneIndex : lastWork));
 
   chat.say([`This ticket is from ${person.name.split(" ")[0]}.`,
     "Go through the cards, then pass the check" + (summary.practiceKind === "CODE" ? " and fix the code." : ".") + " Ask me for a hint any time."],

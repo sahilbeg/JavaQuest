@@ -25,7 +25,7 @@ public class ProgressService {
 
     public record TopicProgress(int quizBest, int quizAttempts, boolean testsPassed, int failedRuns, int hintsUsed,
                                 int hintsAvailable, int hintCount, boolean solutionAvailable, boolean solutionViewed,
-                                boolean mastered, int masteryPercent) {}
+                                boolean mastered, int masteryPercent, boolean quizPassed) {}
 
     public record SourceFile(String path, String content) {}
 
@@ -203,7 +203,8 @@ public class ProgressService {
                 ProgressRules.hintsAvailable(row.failedRuns(), hintCount), hintCount,
                 ProgressRules.solutionAvailable(row.testsPassed(), row.hintsUsed(), hintCount, row.failedRuns(), row.failedRunsAtLastHint()),
                 row.solutionViewed(), row.masteredAt() != null,
-                ProgressRules.masteryPercent(row.quizBest(), passPercent, row.testsPassed(), isCode(topic), topic.hasQuiz()));
+                ProgressRules.masteryPercent(row.quizBest(), passPercent, row.testsPassed(), isCode(topic), topic.hasQuiz()),
+                !topic.hasQuiz() || row.quizBest() >= passPercent || row.masteredAt() != null);
     }
 
     private static boolean isCode(Topic topic) {

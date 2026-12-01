@@ -207,7 +207,7 @@ A quiz has a pool of questions. Each attempt draws `drawCount` questions with a 
 ```yaml
 topic: module-01-basics/topic-01-variables
 drawCount: 6
-passPercent: 80
+passPercent: 85
 questions:
   - id: q01
     type: mcq

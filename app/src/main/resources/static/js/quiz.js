@@ -83,7 +83,7 @@ export async function renderQuiz(container, topicId, chat, showSection, onProgre
       h("span", { class: "quiz-score" }, `${result.scorePercent}%`),
       h("span", {}, result.passed
         ? (progress.testsPassed ? "Check passed." : "Check passed. Now go fix the code.")
-        : `You need ${attempt.passPercent}% to pass. Your best so far is ${progress.quizBest}%.`),
+        : `You need ${attempt.passPercent}% to pass. Your best so far is ${progress.quizBest}%. The next step opens when you pass.`),
       h("button", { type: "button", class: "button", onclick: () => renderQuiz(container, topicId, chat, showSection, onProgress) },
         icon("rotate-ccw"), result.passed ? "Take another set" : "Try a new set"));
     form.prepend(banner);
